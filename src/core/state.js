@@ -1,6 +1,6 @@
 // 게임 상태와 저장
 import { FILL, KEY, OLD, SKY } from './config.js';
-import { plus } from './plus.js';
+import { gain, migrate } from './plus.js';
 
 const sky = () => SKY[(G.news && G.news.sky) ?? [0, 0, 1, 3, 2, 1, 0, 3, 2, 1, 1][G.day] ?? (G.day * 7) % 4];
 
@@ -12,6 +12,7 @@ const blank = () => ({
   sold: 0,
   up: {},
   plus: {},
+  ver: 2,
   phase: 'start',
   sel: 'pat',
   mute: false,
@@ -38,8 +39,8 @@ const lv = k => G.up[k] || 0,
   nMold = () => 4 + 2 * lv('mold'),
   menu = () => FILL.filter((f, i) => i < 2 || lv(f.id));
 const heat = () => {
-  const g0 = 5 - lv('fire') - plus('fire'),
-    g1 = g0 + 3 + lv('iron') * 1.5 + plus('iron');
+  const g0 = 5 - gain('fire'),
+    g1 = g0 + 3 + gain('iron');
   // 불이 아무리 세도 연하게 구울 틈은 1초 남긴다
   return { ok: Math.min(g0 * 0.65, g0 - 1), g0, g1, burn: g1 + 2.2 };
 };
@@ -58,7 +59,7 @@ const tone = (t, h = heat()) =>
         : t < h.burn
           ? 2.25 + ((t - h.g1) / (h.burn - h.g1)) * 0.75
           : 3 + Math.min(1, (t - h.burn) / 3);
-const warmFor = () => (40 * (1 + lv('warm')) + plus('warm')) / sky().cool;
+const warmFor = () => (40 + gain('warm')) / sky().cool;
 
 const KEEP = [
   'day',
@@ -68,6 +69,7 @@ const KEEP = [
   'sold',
   'up',
   'plus',
+  'ver',
   'mute',
   'stat',
   'news',
@@ -90,10 +92,11 @@ function save(at) {
 function load() {
   try {
     const s = JSON.parse(localStorage.getItem(KEY));
-    if (s) return s;
+    if (s) return migrate(s);
     const o = JSON.parse(localStorage.getItem(OLD)); // 예전 기록: 돈과 장비, 인기를 그대로 물려받는다
     return (
-      o && {
+      o &&
+      migrate({
         day: o.day,
         money: o.money,
         rep: o.rep,
@@ -102,7 +105,7 @@ function load() {
         up: o.up || {},
         mute: o.mute,
         at: 'day',
-      }
+      })
     );
   } catch (e) {
     return null;
