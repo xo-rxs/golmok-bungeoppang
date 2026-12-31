@@ -2,6 +2,8 @@
 
 겨울 골목에서 붕어빵 노점을 운영하는 3D 웹 게임입니다. 손님이 말로 하는 주문을 알아듣고, 속을 골라 딱 맞게 구워 건네면 됩니다.
 
+**바로 하기: https://xo-rxs.github.io/golmok-bungeoppang/**
+
 ![메인 화면](docs/menu.jpg)
 
 | 장사 화면 | 하루 매출표 |
@@ -76,6 +78,10 @@ npm run models -- fish gear
 ```
 
 Blender가 macOS 기본 위치에 없으면 `BLENDER` 환경 변수로 실행 파일 경로를 알려 줍니다.
+
+## 배포
+
+`main`에 푸시하면 GitHub Actions가 빌드해서 GitHub Pages에 올립니다. 설정은 `.github/workflows/deploy.yml`에 있습니다.
 
 ## 개발할 때 알아 둘 점
 
