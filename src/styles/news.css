@@ -1,0 +1,244 @@
+/* 아침 연출과 신문 */
+#shop,
+#mart,
+#pause,
+#fin,
+#book,
+#chap {
+  background: #0e353fb8;
+}
+#how,
+#book {
+  z-index: 7;
+}
+#news {
+  background: #0e353f8c;
+}
+#news > * {
+  grid-area: 1/1;
+}
+#sheet {
+  background: #faf3e3;
+  border-radius: 6px;
+  width: min(940px, calc(100% - 20px));
+  margin: auto;
+  padding: clamp(12px, 2vw, 22px) clamp(14px, 2.4vw, 28px) 0;
+  box-shadow: 0 14px 40px #0008;
+}
+.mast {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: baseline;
+  border-bottom: 4px double var(--ink);
+  padding-bottom: 4px;
+  margin-bottom: 10px;
+  font-size: 14px;
+}
+.mast b {
+  font-size: clamp(28px, 4vw, 40px);
+  line-height: 1.15;
+}
+.mast span:last-child {
+  text-align: right;
+}
+.cols {
+  display: grid;
+  gap: 4px 26px;
+}
+@media (min-width: 760px) {
+  .cols {
+    grid-template-columns: 1.45fr 1fr;
+  }
+  .cols aside {
+    border-left: 1px solid #cdbf9f;
+    padding-left: 24px;
+  }
+}
+.kick {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0 0 4px;
+  font-size: 15px;
+}
+.kick b {
+  background: var(--red);
+  color: #fff;
+  padding: 2px 10px;
+  border-radius: 4px;
+  font-size: 17px;
+}
+#nH {
+  font-size: clamp(25px, 3.6vw, 36px);
+  line-height: 1.15;
+  margin: 0 0 8px;
+  text-wrap: balance;
+  word-break: keep-all;
+}
+#nB {
+  word-break: keep-all;
+  font-size: 16px;
+  margin: 0 0 10px;
+}
+.ph {
+  position: relative;
+  aspect-ratio: 16/9;
+  background: #d9cfb8;
+  margin: 0 0 8px;
+  overflow: hidden;
+}
+.ph img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(0.85) sepia(0.28) contrast(1.12);
+}
+.ph::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(#3a2a1a 32%, #0000 36%) 0 0/4px 4px;
+  opacity: 0.13;
+}
+#nS {
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 0;
+}
+#nS li {
+  padding: 6px 0;
+  border-top: 1px solid #cdbf9f;
+  font-size: 15px;
+  word-break: keep-all;
+}
+#nS b {
+  color: var(--red);
+  font-size: 15px;
+  margin-right: 6px;
+}
+#sheet .row {
+  position: sticky;
+  bottom: 0;
+  margin: 0 -8px;
+  padding: 10px 8px 14px;
+  background: #faf3e3;
+}
+#sheet h3 {
+  margin: 10px 0 4px;
+}
+#nF {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+#nF img {
+  width: 58px;
+  height: 46px;
+  object-fit: contain;
+  flex: none;
+}
+#dawn {
+  display: none;
+  margin: auto;
+  color: #fff;
+  text-align: center;
+  pointer-events: none;
+}
+#dawn b {
+  display: block;
+  -webkit-text-stroke: 10px var(--teal);
+  paint-order: stroke fill;
+  font-size: clamp(46px, 11vw, 84px);
+  line-height: 1.1;
+}
+#dawn svg {
+  width: clamp(150px, 30vw, 230px);
+  overflow: visible;
+}
+#dawn svg {
+  filter: drop-shadow(0 0 3px #123f49);
+}
+#dawn .hz {
+  stroke: #fff;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+#dawn .sun {
+  fill: #ffc34d;
+  stroke: #ffc34d;
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+.dawn {
+  cursor: pointer;
+  overflow: hidden !important;
+  animation: dw-bg 2.5s both;
+}
+.dawn #dawn {
+  display: block;
+  animation: dw-t 2s both;
+}
+.dawn .sun {
+  animation: dw-sun 1.3s 0.15s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+.dawn #sheet {
+  animation: dw-in 0.62s 1.85s cubic-bezier(0.2, 0.9, 0.3, 1.06) both;
+}
+@keyframes dw-bg {
+  0% {
+    background: #071a33b0;
+  }
+  65% {
+    background: #ffb87326;
+  }
+  to {
+    background: #0e353f8c;
+  }
+}
+@keyframes dw-t {
+  0% {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  18%,
+  82% {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-16px);
+  }
+}
+@keyframes dw-sun {
+  from {
+    transform: translateY(64px);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes dw-in {
+  from {
+    transform: translateY(105vh) rotate(-16deg) scale(0.7);
+  }
+  to {
+    transform: none;
+  }
+}
+.fx {
+  background: #efe3c8;
+  border-radius: 12px;
+  padding: 8px 12px;
+  margin: 0 0 8px;
+  font-size: 15px;
+}
+.fx b {
+  display: block;
+  font-size: 17px;
+}
+#sheet .fx {
+  max-width: none;
+  word-break: keep-all;
+}

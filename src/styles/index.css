@@ -1,0 +1,11 @@
+/* 뒤에 오는 파일이 앞의 규칙을 덮으므로 순서를 지킨다 */
+@import './base.css';
+@import './hud.css';
+@import './talk.css';
+@import './counter.css';
+@import './menu.css';
+@import './news.css';
+@import './panes.css';
+@import './receipt.css';
+@import './shop.css';
+@import './motion.css';

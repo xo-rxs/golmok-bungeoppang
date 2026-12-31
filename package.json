@@ -1,0 +1,24 @@
+{
+  "name": "golmok-bungeoppang",
+  "private": true,
+  "version": "1.0.0",
+  "description": "겨울 골목에서 붕어빵 노점을 운영하는 3D 웹 게임",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "models": "sh blender/build.sh",
+    "format": "prettier --write index.html \"src/**/*.{js,css}\""
+  },
+  "dependencies": {
+    "three": "0.128.0"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.3",
+    "vite": "^8.4.6"
+  },
+  "engines": {
+    "node": ">=22.12"
+  }
+}

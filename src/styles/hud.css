@@ -1,0 +1,211 @@
+/* 위쪽 정보 줄과 굽는 틀 위의 표시 */
+header {
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, 2vw, 22px);
+  padding: 8px clamp(10px, 2vw, 24px);
+  background: var(--teal);
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+header b {
+  font-size: 20px;
+  white-space: nowrap;
+}
+#clock {
+  flex: 1;
+  font-size: 14px;
+  white-space: nowrap;
+}
+#clock i {
+  display: block;
+  height: 7px;
+  border-radius: 9px;
+  background: #2d6470;
+  overflow: hidden;
+}
+#clock i::before {
+  content: '';
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: var(--gold);
+  transform-origin: 0 0;
+  transform: scaleX(var(--p, 0));
+}
+#rep {
+  white-space: nowrap;
+  font-size: 14px;
+}
+header button {
+  width: 44px;
+  height: 44px;
+  margin: -4px 0;
+  border-radius: 12px;
+  background: #1d5663;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+header svg {
+  width: 20px;
+  height: 20px;
+  fill: #fff;
+}
+main {
+  position: relative;
+  overflow: hidden;
+}
+canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+#layer > * {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform;
+}
+.mold {
+  padding: 0;
+  border-radius: 14px;
+  transition: background 0.15s;
+}
+@media (hover: hover) {
+  .mold:hover {
+    background: #ffffff26;
+  }
+}
+.mold .bar {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: 1px;
+  height: 9px;
+  border-radius: 9px;
+  border: 2px solid #15323a;
+  overflow: visible;
+  background: linear-gradient(
+    90deg,
+    #fff1cc 0 var(--a),
+    #f6cf7a var(--a) var(--b),
+    #ff8a1f var(--b) var(--c),
+    #8a4a22 var(--c) var(--d),
+    #1d110c var(--d)
+  );
+}
+.mold .bar i {
+  position: absolute;
+  top: -6px;
+  left: 0;
+  width: 100%;
+  height: 17px;
+  transform: translateX(calc(var(--t) * 100%));
+}
+.mold .bar i::before {
+  content: '';
+  position: absolute;
+  left: -3px;
+  width: 6px;
+  height: 100%;
+  background: #fff;
+  border: 2px solid #15323a;
+  border-radius: 4px;
+}
+.tag {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  color: #fff;
+  font:
+    15px/1 Jua,
+    sans-serif;
+  border: 2px solid #fff;
+}
+.mold .tg {
+  position: absolute;
+  left: 3px;
+  top: 3px;
+}
+.mold .go {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  transform: translate(-50%, -50%);
+  padding: 2px 10px;
+  border-radius: 99px;
+  background: #fff;
+  color: var(--red);
+  font:
+    17px/1.35 Jua,
+    sans-serif;
+  white-space: nowrap;
+}
+.mold .go.soft {
+  background: #ffedc2;
+  color: #5a3a10;
+}
+.mold .go.crisp {
+  background: #6d3418;
+  color: #fff;
+}
+.mold .go.burnt {
+  background: #1d110c;
+  color: #fff;
+}
+.tg {
+  display: inline-flex;
+}
+.tg .tag + .tag,
+#bagl .tag + .tag {
+  margin-left: -7px;
+}
+.fishb {
+  padding: 0;
+  border-radius: 12px;
+  display: grid;
+  justify-items: center;
+  align-content: end;
+  gap: 1px;
+}
+.fishb .tag {
+  min-width: 20px;
+  height: 20px;
+  font-size: 13px;
+}
+.bk {
+  font:
+    12px/1 Jua,
+    sans-serif;
+  padding: 3px 6px;
+  border-radius: 99px;
+  white-space: nowrap;
+  background: #ffa733;
+  color: #3a1c05;
+}
+.bk.b0,
+.bk.b1 {
+  background: #ffedc2;
+}
+.bk.b3,
+.bk.b4 {
+  background: #6d3418;
+  color: #fff;
+}
+.fishb.cold {
+  opacity: 0.72;
+}
+.fishb.cold .bk {
+  background: #cfe3ea;
+  color: #15323a;
+}
+@media (hover: hover) {
+  .fishb:hover {
+    background: #ffffff40;
+  }
+}

@@ -1,0 +1,330 @@
+/* 손그림 말풍선과 대답 버튼 */
+#talk {
+  --ink2: #3b2420;
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  top: 8px;
+  margin: 0 auto;
+  max-width: 480px;
+  z-index: 3;
+  cursor: default;
+  pointer-events: none;
+}
+#talk > * {
+  pointer-events: auto;
+}
+#pickin:empty {
+  display: none;
+}
+.bub,
+#talk .act button,
+#picks button {
+  background: #fcf3df;
+  color: var(--ink2, #3b2420);
+  border: 3px solid #3b2420;
+  box-shadow: inset 0 -5px 0 #ecdcba;
+}
+.bub {
+  position: relative;
+  border-radius: 22px 17px 24px 16px/17px 23px 16px 22px;
+  padding: 8px 15px 13px;
+}
+.bub::after {
+  content: '';
+  position: absolute;
+  left: calc(50% - 26px);
+  bottom: -32px;
+  width: 38px;
+  height: 38px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='38' height='38'%3E%3Cpath d='M6 0V9C9 19 8 27 4 35 17 30 28 20 31 9V0z' fill='%23fcf3df'/%3E%3Cpath d='M6 9C9 19 8 27 4 35 17 30 28 20 31 9' fill='none' stroke='%233b2420' stroke-width='3' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+#talk .top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#tn {
+  color: var(--red);
+  font-size: 17px;
+  white-space: nowrap;
+}
+#mood {
+  flex: 1;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  --h: #3d8a5a;
+}
+#mood::before {
+  content: '';
+  position: absolute;
+  left: 20px;
+  right: -3px;
+  top: 50%;
+  height: 14px;
+  margin-top: -7px;
+  border-radius: 9px;
+  background: #cf3a27;
+  box-shadow: 0 0 5px #cf3a27;
+  opacity: calc(var(--q, 0) * 0.4);
+}
+#mood svg {
+  position: relative;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  overflow: visible;
+  fill: none;
+  stroke: #15323a;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  transform: scale(calc(1 + var(--q, 0) * 0.12));
+}
+#mood circle {
+  fill: #fff;
+  stroke: var(--h);
+  stroke-width: 2.2;
+}
+#mood .e {
+  stroke-width: 2.3;
+}
+#mood > span {
+  position: relative;
+  flex: 1;
+  height: 8px;
+  border-radius: 9px;
+  background: #dbe6e8;
+  overflow: hidden;
+}
+#mood i,
+#mood s {
+  position: absolute;
+  inset: 0;
+  background: var(--h);
+  transform-origin: 0 0;
+  transform: scaleX(var(--p, 1));
+}
+#mood s {
+  opacity: 0.4;
+  transform: scaleX(var(--w, 1));
+}
+#tt {
+  margin: 3px 0 0;
+  font:
+    700 22px/1.28 Gaegu,
+    'Apple SD Gothic Neo',
+    sans-serif;
+  letter-spacing: -0.045em;
+  word-spacing: -0.12em;
+  word-break: keep-all;
+  text-wrap: pretty;
+}
+#tt .un {
+  opacity: 0;
+}
+#tt small {
+  display: block;
+  font-size: 18px;
+  color: #22707a;
+}
+#verdict {
+  margin: 4px 0 0;
+  font-size: 15px;
+  color: #5d463c;
+}
+#verdict b {
+  font-size: 17px;
+  margin-right: 4px;
+  color: #2f7a4c;
+}
+#verdict .s-meh {
+  color: #a86400;
+}
+#verdict .s-bad,
+#verdict .s-gone {
+  color: var(--red);
+}
+#talk .act {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  display: flex;
+  gap: 6px;
+}
+#talk .act button {
+  font:
+    700 18px/1.1 Gaegu,
+    'Apple SD Gothic Neo',
+    sans-serif;
+  letter-spacing: -0.05em;
+  word-spacing: -0.12em;
+  min-height: 38px;
+  padding: 1px 11px 5px;
+  border-width: 2px;
+  border-radius: 13px 10px 14px 10px/10px 13px 10px 13px;
+}
+#talk .top {
+  min-height: 36px;
+}
+#talk.order .top:not(.solo) {
+  padding-right: 92px;
+}
+#talk.order.slim .top:not(.solo) {
+  padding-right: 50px;
+  gap: 6px;
+}
+#talk .act #tnext {
+  background: var(--red);
+  color: #fff;
+  box-shadow: inset 0 -5px 0 #a92a1b;
+}
+#talk.me .bub::after {
+  display: none;
+}
+#talk.me #tn {
+  color: #22707a;
+}
+#talk.scene,
+#talk.me,
+#talk.react {
+  cursor: pointer;
+}
+#view[data-b='over'] #talk {
+  right: auto;
+  margin: 0;
+  max-width: none;
+}
+#view[data-b='over'] .bub::after {
+  left: var(--tx, 64px);
+}
+#view[data-b='side'] #talk {
+  right: auto;
+  margin: 0;
+  max-width: none;
+}
+#view[data-b='side'] .bub::after {
+  left: -31px;
+  top: var(--ty, 34px);
+  bottom: auto;
+  width: 34px;
+  height: 34px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34'%3E%3Cpath d='M34 4H28C20 9 12 11 3 10 8 20 17 27 28 28H34z' fill='%23fcf3df'/%3E%3Cpath d='M28 4C20 9 12 11 3 10 8 20 17 27 28 28' fill='none' stroke='%233b2420' stroke-width='3' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+#vow {
+  font:
+    14px/1 Jua,
+    sans-serif;
+  background: #ffdf9a;
+  color: #5a3a10;
+  border-radius: 99px;
+  padding: 4px 9px;
+  white-space: nowrap;
+}
+#vow.jin {
+  background: var(--red);
+  color: #fff;
+}
+#vow.tame {
+  background: #cfe8d3;
+  color: #1f5c38;
+}
+#chat {
+  margin: 5px 0 0;
+  padding: 5px 0 0;
+  border-top: 2px dashed #cbb68f;
+  font:
+    700 20px/1.28 Gaegu,
+    sans-serif;
+  letter-spacing: -0.045em;
+  word-spacing: -0.12em;
+  word-break: keep-all;
+}
+#chat span {
+  display: block;
+  font-size: 18px;
+  color: #22707a;
+}
+#picks {
+  position: absolute;
+  z-index: 3;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  margin: 0 auto;
+  max-width: 560px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+#picks button {
+  font:
+    700 19px/1.12 Gaegu,
+    'Apple SD Gothic Neo',
+    sans-serif;
+  letter-spacing: -0.05em;
+  word-spacing: -0.14em;
+  border-radius: 19px 14px 20px 13px/14px 19px 13px 18px;
+  padding: 6px 7px 10px;
+  min-height: 58px;
+  word-break: keep-all;
+  text-wrap: balance;
+}
+#picks button:nth-child(2n) {
+  border-radius: 14px 20px 13px 18px/19px 13px 18px 14px;
+}
+#picks button:active,
+#talk .act button:active {
+  transform: translateY(2px);
+  box-shadow: inset 0 -2px 0 #ecdcba;
+}
+@media (hover: hover) {
+  #picks button:hover,
+  #ask:hover,
+  #tskip:hover {
+    background: #fff;
+  }
+}
+#picks.tight {
+  grid-template-columns: repeat(3, minmax(min-content, auto));
+  gap: 4px;
+}
+#picks.tight button {
+  font-size: 17px;
+  padding: 4px 5px 8px;
+  border-width: 2.5px;
+}
+#pickin #picks {
+  position: static;
+  margin: 8px 0 0;
+  max-width: none;
+}
+.picking #hint {
+  bottom: 78px;
+}
+@media (max-width: 620px) {
+  .picking #hint {
+    bottom: 98px;
+  }
+}
+#view[data-b='side'] #picks button {
+  min-height: 42px;
+  font-size: 17px;
+  padding: 2px 5px 6px;
+  line-height: 1.05;
+}
+#view[data-b='side'] .bub {
+  padding: 3px 11px 8px;
+}
+#view[data-b='side'] #tt {
+  font-size: 19px;
+  line-height: 1.15;
+}
+#view[data-b='side'] #pickin #picks {
+  margin-top: 5px;
+}
+#view[data-b='side'] #chat {
+  font-size: 18px;
+  margin-top: 3px;
+}

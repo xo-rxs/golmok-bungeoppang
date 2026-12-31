@@ -1,0 +1,224 @@
+/* 골목 상점 */
+#mart > div {
+  width: min(860px, calc(100% - 20px));
+  background: #f3dcb6;
+  padding: 0 clamp(12px, 2.4vw, 24px);
+  overflow: clip;
+}
+.aw {
+  margin: 0 calc(clamp(12px, 2.4vw, 24px) * -1);
+  padding: 12px 0 30px;
+  text-align: center;
+  background: repeating-linear-gradient(90deg, var(--red) 0 36px, #fff4e0 36px 72px);
+  -webkit-mask:
+    linear-gradient(#000 0 0) 0 0/100% calc(100% - 17px) no-repeat,
+    radial-gradient(circle at 18px 0, #000 17.5px, #0000 18px) 0 100%/36px 18px repeat-x;
+  mask:
+    linear-gradient(#000 0 0) 0 0/100% calc(100% - 17px) no-repeat,
+    radial-gradient(circle at 18px 0, #000 17.5px, #0000 18px) 0 100%/36px 18px repeat-x;
+}
+.aw h2 {
+  display: inline-block;
+  margin: 0;
+  padding: 7px 26px 8px;
+  border-radius: 12px;
+  background: var(--teal);
+  color: #fff1cf;
+  font-size: clamp(26px, 4vw, 34px);
+}
+.keep {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 12px;
+  align-items: center;
+  margin: 2px 0 4px;
+}
+.keep img {
+  width: 76px;
+  height: 76px;
+  object-fit: contain;
+}
+.keep p {
+  margin: 0;
+}
+#mS {
+  background: #fff;
+  border-radius: 16px;
+  padding: 10px 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  word-break: keep-all;
+  justify-self: start;
+}
+.purse {
+  text-align: right;
+  font-size: 14px;
+}
+.purse b {
+  display: block;
+  font:
+    24px/1.2 Jua,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+#goods h3 {
+  margin: 12px 0 6px;
+}
+.shelf {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  padding: 0 8px 10px;
+  border-bottom: 12px solid #a5693a;
+  border-radius: 0 0 6px 6px;
+}
+.good {
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  justify-items: center;
+  text-align: center;
+  background: #fff8ea;
+  border-radius: 14px;
+  padding: 8px 10px 10px;
+  line-height: 1.35;
+}
+.good img {
+  width: 116px;
+  height: 86px;
+  object-fit: contain;
+}
+.good b {
+  font-size: 19px;
+}
+.good small {
+  font-size: 14px;
+  color: #3f5a61;
+  word-break: keep-all;
+}
+.good em {
+  margin-top: 7px;
+  padding: 6px 14px;
+  border-radius: 99px;
+  background: var(--red);
+  color: #fff;
+  font:
+    18px/1.2 Jua,
+    sans-serif;
+  white-space: nowrap;
+}
+.good s {
+  display: block;
+  text-decoration: none;
+  font:
+    13px/1.3 'IBM Plex Sans KR',
+    sans-serif;
+  color: #a5301f;
+}
+.good:disabled {
+  cursor: default;
+}
+.good:disabled em {
+  background: none;
+  color: var(--ink);
+  padding: 0;
+}
+.good:disabled:not(.own) img {
+  opacity: 0.55;
+}
+.good.own {
+  background: #dcebdd;
+}
+.good.own em {
+  color: #2f7a4c;
+}
+@media (hover: hover) {
+  .good:not(:disabled):hover {
+    background: #fff;
+  }
+}
+@media (max-width: 620px) {
+  .shelf {
+    grid-template-columns: 1fr;
+    gap: 7px;
+    padding: 0 4px 8px;
+  }
+  .good {
+    grid-template: auto auto/76px minmax(0, 1fr) auto;
+    gap: 0 10px;
+    justify-items: start;
+    text-align: left;
+    padding: 7px 10px 7px 6px;
+  }
+  .good img {
+    grid-area: 1/1/3/2;
+    width: 76px;
+    height: 58px;
+  }
+  .good b {
+    align-self: end;
+  }
+  .good small {
+    grid-area: 2/2;
+    font-size: 13px;
+  }
+  .good em {
+    grid-area: 1/3/3/4;
+    align-self: center;
+    margin: 0;
+    text-align: right;
+  }
+  .keep {
+    gap: 8px;
+  }
+  .keep img {
+    width: 58px;
+    height: 58px;
+  }
+  #mS {
+    font-size: 15px;
+    padding: 8px 10px;
+  }
+  .purse b {
+    font-size: 20px;
+  }
+}
+#mart .row {
+  position: sticky;
+  bottom: 0;
+  margin: 0 -8px;
+  padding: 12px 8px 14px;
+  background: #f3dcb6;
+}
+@media (max-height: 500px) {
+  .aw {
+    padding: 3px 0 20px;
+  }
+  .aw h2 {
+    font-size: 22px;
+    padding: 3px 18px 4px;
+  }
+  .keep {
+    margin: 0;
+  }
+  .keep img {
+    width: 46px;
+    height: 46px;
+  }
+  #mS {
+    padding: 5px 12px;
+  }
+  .purse b {
+    font-size: 20px;
+  }
+  #goods h3 {
+    margin: 2px 0 4px;
+  }
+  #mart .row {
+    padding: 6px 8px 7px;
+  }
+  #mart .row button {
+    min-height: 44px;
+    padding-block: 6px;
+  }
+}

@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <title>골목 붕어빵</title>
+    <meta
+      name="description"
+      content="메인 화면에서 밤 골목의 포장마차가 맞이하고, 겨울 골목에서 붕어빵 노점을 운영하는 3D 시뮬레이션 게임입니다. 손님이 말로 하는 주문을 알아듣고 속과 굽기를 맞춰 봉투에 담아 건네며, 단골과 맞은편 경쟁 가게가 나오는 이야기를 따라갑니다. 눈 내리는 거리와 빨간 줄무늬 천막, 무쇠 틀이 보이는 화면이며 하루가 끝나면 장비를 사고, 산 장비는 노점에 놓입니다. Bungeoppang (fish-shaped pastry) cooking, food stall tycoon and time-management game."
+    />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&family=IBM+Plex+Sans+KR:wght@400;600;700&family=Nanum+Gothic+Coding:wght@400;700&family=Jua&display=swap"
+    />
+  </head>
+  <body>
+    <header>
+      <b id="day">1일째</b>
+      <div id="clock"><span>오후 4:00</span><i></i></div>
+      <span id="rep"></span>
+      <b id="money">0원</b>
+      <button id="snd" aria-label="소리 끄기"></button>
+      <button id="psb" aria-label="잠시 멈춤">
+        <svg viewBox="0 0 20 20"><path d="M4 3h4v14H4zM12 3h4v14h-4z" /></svg>
+      </button>
+    </header>
+    <main id="view">
+      <canvas id="cv" aria-hidden="true"></canvas>
+      <div id="layer"></div>
+      <div id="hint" role="status"></div>
+      <div id="talk" hidden>
+        <div class="bub">
+          <div class="top">
+            <b id="tn"></b
+            ><span
+              id="mood"
+              role="meter"
+              aria-label="손님 기분"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="100"
+              aria-valuetext="좋음, 100%"
+              ><svg viewBox="0 0 20 20" aria-hidden="true">
+                <circle cx="10" cy="10" r="8.4" />
+                <path class="e" d="M7.3 8.2v.9M12.7 8.2v.9" />
+                <path d="M6.4 11.6q3.6 3.8 7.2 0" /></svg
+              ><span><s></s><i></i></span></span
+            ><span id="vow" hidden></span>
+          </div>
+          <p id="tt"></p>
+          <p id="chat" role="status" hidden></p>
+          <p id="verdict" hidden></p>
+        </div>
+        <div id="pickin"></div>
+        <div class="act">
+          <button id="ask">네? 다시요</button><button id="tskip" hidden>건너뛰기</button
+          ><button id="tnext" hidden>다음</button>
+        </div>
+      </div>
+      <div id="picks" role="group" aria-label="대답 고르기" hidden></div>
+      <section class="pane" id="start">
+        <h1>골목 붕어빵</h1>
+        <div id="mm">
+          <p id="lead">손님 말을 알아듣고, 딱 맞게 구워 건네세요</p>
+          <button class="big" id="go" disabled>3D 불러오는 중</button>
+          <button class="big alt" id="fresh" hidden>새로 시작</button>
+          <div class="two">
+            <button class="big alt" id="howb">게임 방법</button><button class="big alt" id="bookb">단골 수첩</button
+            ><button class="big alt" id="sndm">소리 끄기</button>
+          </div>
+          <p id="best" hidden></p>
+        </div>
+      </section>
+      <section class="pane" id="chap" hidden>
+        <div>
+          <p id="chN"></p>
+          <h2 id="chT"></h2>
+          <p id="chD"></p>
+          <h3>이번 장 목표</h3>
+          <ul class="goals" id="chG"></ul>
+          <p id="chB"></p>
+          <button class="main" id="chX">시작하기</button>
+        </div>
+      </section>
+      <section class="pane" id="news" hidden>
+        <p id="dawn" aria-hidden="true">
+          <svg viewBox="0 0 120 62">
+            <clipPath id="hz"><path d="M0 0h120v56H0z" /></clipPath>
+            <g clip-path="url(#hz)">
+              <g class="sun">
+                <circle cx="60" cy="56" r="22" />
+                <path d="M60 26V14M38.8 34.8l-8.5-8.5M81.200 34.800l8.500-8.500M30 56H18M90 56h12" />
+              </g>
+            </g>
+            <path class="hz" d="M4 58h112" /></svg
+          ><b id="dwT"></b>
+        </p>
+        <div id="sheet">
+          <div class="mast"><span id="nN"></span><b>골목신문</b><span id="nD"></span></div>
+          <div class="cols">
+            <article>
+              <p class="kick"><b>오늘의 뉴스</b><span id="nK"></span></p>
+              <h2 id="nH"></h2>
+              <div class="ph"><img id="nP" alt="" /></div>
+              <p id="nB"></p>
+            </article>
+            <aside>
+              <div class="fx" id="nF"></div>
+              <p class="fx" id="nW"></p>
+              <h3>골목 단신</h3>
+              <ul id="nS"></ul>
+              <div id="nG"></div>
+            </aside>
+          </div>
+          <div class="row">
+            <button class="main" id="nX">문 열기</button><button class="sub" id="homeN">메인 화면</button>
+          </div>
+        </div>
+      </section>
+      <section class="pane" id="shop" hidden>
+        <div>
+          <div class="bill">
+            <div class="slot"></div>
+            <div class="feed">
+              <article class="slip">
+                <p class="logo">골목 붕어빵</p>
+                <h2 id="sumT"></h2>
+                <p id="sumD"></p>
+                <table id="sum"></table>
+                <div class="rate">
+                  <table id="sumP"></table>
+                  <b id="sumS"></b>
+                </div>
+                <ul id="revs"></ul>
+                <svg id="barc" viewBox="0 0 200 34" preserveAspectRatio="none" aria-hidden="true"><path /></svg>
+                <p class="bye">찾아 주셔서 고맙습니다. 내일도 따끈하게!</p>
+              </article>
+            </div>
+          </div>
+          <div class="side">
+            <div id="goalB"></div>
+            <div class="row">
+              <button class="main" id="next"></button><button class="sub" id="toM"></button
+              ><button class="sub" id="bookS">단골 수첩</button><button class="sub" id="homeS">메인 화면</button>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="pane" id="mart" hidden>
+        <div>
+          <div class="aw"><h2>골목 상점</h2></div>
+          <div class="keep">
+            <img id="mF" alt="" />
+            <p id="mS" role="status"></p>
+            <p class="purse">가진 돈<b id="mW"></b></p>
+          </div>
+          <div id="goods"></div>
+          <div class="row"><button class="main" id="mX"></button><button class="sub" id="mB">매출표로</button></div>
+        </div>
+      </section>
+      <section class="pane" id="pause" hidden>
+        <div>
+          <h2>잠시 멈춤</h2>
+          <p>불도 같이 꺼 두었어요. 메인 화면으로 나가면 오늘 장사는 처음부터 다시 합니다.</p>
+          <div class="row">
+            <button class="main" id="resume">계속 굽기</button><button class="sub" id="howp">게임 방법</button
+            ><button class="sub" id="bookp">단골 수첩</button><button class="sub" id="home">메인 화면</button
+            ><button class="sub" id="wipe">처음부터 다시</button>
+          </div>
+        </div>
+      </section>
+      <section class="pane" id="fin" hidden>
+        <div>
+          <h2 id="finT"></h2>
+          <p id="finP"></p>
+          <div class="row">
+            <button class="main" id="more">장사 계속하기</button><button class="sub" id="homeF">메인 화면</button>
+          </div>
+        </div>
+      </section>
+      <section class="pane" id="how" hidden>
+        <div>
+          <h2>게임 방법</h2>
+          <ol>
+            <li>
+              <img alt="" /><b>주문 듣기</b>손님 말에서 맛, 개수, 굽기를 알아내고 대답을 고르세요. 되물으면 점수가 조금
+              깎여요.
+            </li>
+            <li>
+              <img alt="" /><b>속 넣기</b>반죽을 붓고 속을 넣습니다. 익기 전에 한 번 더 넣으면 두 배, 다른 속을 넣으면
+              반반이 돼요.
+            </li>
+            <li>
+              <img alt="" /><b>굽기</b>주황 칸에서 뒤집고 꺼내면 노릇, 그 앞은 연하게, 그 뒤 갈색 칸은 바싹입니다.
+            </li>
+            <li><img alt="" /><b>담아 건네기</b>진열대에서 붕어빵을 눌러 봉투에 담고 건네기를 누르세요.</li>
+          </ol>
+          <p>
+            90점이 넘으면 팁이 붙어 팁통에 동전이 쌓이고, 45점이 안 되면 환불입니다. 특별한 말이 없으면 노릇하게 구우면
+            돼요. 대답이 손님 마음에 들면 더 오래 기다려 주고 팁도 늘지만, 덤이나 빨리 준다는 약속은 꼭 지켜야 해요.
+            3일째부터는 진상 손님도 와요. 대답을 잘 고르면 순해져서 팁까지 줍니다. 키보드로는 틀 1~8, 속 Q W E R T, 대답
+            Z X C, 되묻기 A, 건네기 F, 멈춤 P를 누르면 됩니다.
+          </p>
+          <button class="main" id="howX">알겠어요</button>
+        </div>
+      </section>
+      <section class="pane" id="book" hidden>
+        <div>
+          <h2>단골 수첩</h2>
+          <p>72점 넘게 만족하면 하트가 하나씩 쌓입니다.</p>
+          <ul id="cards"></ul>
+          <button class="main" id="bookX">닫기</button>
+        </div>
+      </section>
+      <div id="fade"></div>
+    </main>
+    <footer id="foot" hidden>
+      <div id="fills"></div>
+      <div id="bag">
+        <img id="bagi" alt="" />
+        <div id="bagl"></div>
+        <button id="give" disabled>건네기</button>
+      </div>
+    </footer>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

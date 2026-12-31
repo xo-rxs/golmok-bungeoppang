@@ -1,0 +1,199 @@
+/* 영수증 모양 매출표 */
+#shop > div {
+  background: none;
+  border-radius: 0;
+  padding: 12px 0 0;
+  width: min(440px, calc(100% - 28px));
+}
+.slot {
+  position: relative;
+  z-index: 1;
+  height: 16px;
+  margin: 0 -8px -8px;
+  border-radius: 8px;
+  background: linear-gradient(#3b4a4f 0 45%, #1a2427 45%);
+  box-shadow: 0 3px 8px #0006;
+}
+.feed {
+  overflow: clip;
+  filter: drop-shadow(0 8px 14px #0007);
+}
+.slip {
+  background: #fdfcf8;
+  color: #29282b;
+  padding: 26px clamp(18px, 5vw, 30px) 28px;
+  font:
+    16px/1.5 'Nanum Gothic Coding',
+    ui-monospace,
+    monospace;
+  -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50%/14px 100%;
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50%/14px 100%;
+}
+.slip p {
+  margin: 0;
+  text-align: center;
+  max-width: none;
+}
+.slip .logo {
+  font:
+    32px/1.2 Jua,
+    sans-serif;
+}
+.slip h2 {
+  font:
+    700 18px/1.4 'Nanum Gothic Coding',
+    monospace;
+  margin: 2px 0 0;
+  text-align: center;
+}
+.slip table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.slip th,
+.slip td {
+  padding: 2px 0;
+  text-align: right;
+  font-weight: 400;
+  white-space: nowrap;
+}
+.slip th:first-child {
+  text-align: left;
+  white-space: normal;
+  word-break: keep-all;
+}
+.slip td:nth-last-child(2) {
+  padding: 0 10px;
+}
+#sum {
+  margin-top: 12px;
+}
+#sum tbody::before,
+#sum tbody::after {
+  content: '';
+  display: block;
+  height: 7px;
+}
+#sum tbody {
+  border-top: 2px dashed #b7b3aa;
+}
+#sum .hd th {
+  font-size: 15px;
+  color: #67646a;
+}
+#sum .tot {
+  border-top: 5px double #29282b;
+  border-bottom: 2px dashed #b7b3aa;
+}
+#sum .tot tr:first-child > * {
+  font-size: 25px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.rate {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 10px 0;
+}
+.rate table {
+  flex: 1;
+}
+#sumS {
+  flex: none;
+  display: grid;
+  place-content: center;
+  width: 92px;
+  height: 92px;
+  border: 3px solid;
+  border-radius: 50%;
+  outline: 1.5px solid;
+  outline-offset: -8px;
+  color: var(--red);
+  font:
+    18px/1.2 Jua,
+    sans-serif;
+  text-align: center;
+  transform: rotate(-13deg);
+  opacity: 0.86;
+  white-space: pre;
+}
+#sumS.so {
+  color: #3a5f9c;
+}
+#barc {
+  display: block;
+  width: min(250px, 80%);
+  height: 42px;
+  margin: 12px auto 6px;
+  fill: #29282b;
+}
+.slip .bye {
+  font-size: 15px;
+}
+.side {
+  display: contents;
+}
+#goalB {
+  background: #fff;
+  border-radius: 16px;
+  padding: 14px 18px 4px;
+  margin-top: 16px;
+}
+#goalB h3 {
+  margin: 0 0 8px;
+}
+#shop .row {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  margin: 14px -14px 0;
+  padding: 10px 14px 12px;
+  background: #123f49;
+  gap: 8px;
+}
+#shop .sub:not(#toM) {
+  min-height: 44px;
+  padding-block: 6px;
+}
+.print .slip {
+  animation: feed 1.35s 0.3s steps(18) both;
+}
+.print #sumS {
+  animation: stamp 0.26s 1.8s cubic-bezier(0.3, 0, 0.6, 1) both;
+}
+@keyframes feed {
+  from {
+    transform: translateY(-101%);
+  }
+}
+@keyframes stamp {
+  from {
+    transform: rotate(-13deg) scale(2.1);
+    opacity: 0;
+  }
+}
+@media (min-width: 780px) {
+  #shop > div {
+    width: min(860px, calc(100% - 40px));
+    display: grid;
+    grid-template-columns: minmax(0, 440px) minmax(0, 1fr);
+    gap: 28px;
+  }
+  .side {
+    display: block;
+    position: sticky;
+    top: 20px;
+    align-self: start;
+  }
+  #goalB {
+    margin: 0;
+  }
+  #shop .row {
+    position: static;
+    margin: 14px 0 0;
+    padding: 0;
+    background: none;
+  }
+}
