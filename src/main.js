@@ -1,11 +1,27 @@
 // 시작점: 불러오기, 입력 연결, 게임 루프
 import './styles/index.css';
 import { $, KEY } from './core/config.js';
+import { PLUS, plus, plusCost } from './core/plus.js';
 import { snd } from './core/sound.js';
 import { G, heat, judge, load, menu } from './core/state.js';
 import { bagged, tapFish, tapMold } from './game/baking.js';
 import { options } from './game/customers.js';
-import { SC, buy, chapterDone, go, goNext, goNext2, morning, scene, sceneNext, startDay, wake } from './game/day.js';
+import {
+  SC,
+  buy,
+  canBuy,
+  canPlus,
+  chapterDone,
+  enhance,
+  go,
+  goNext,
+  goNext2,
+  morning,
+  scene,
+  sceneNext,
+  startDay,
+  wake,
+} from './game/day.js';
 import { clear, desc, fkey, parse } from './game/orders.js';
 import { answer, ask, choice, front, give, rate, tick } from './game/serving.js';
 import { loadModels } from './three/loader.js';
@@ -18,6 +34,7 @@ import {
   pop,
   popUp,
   restart,
+  setMartTab,
   setSure,
   setSureNew,
   show,
@@ -60,8 +77,13 @@ async function start() {
   $('next').onclick = $('mX').onclick = () => curtain(goNext);
   $('toM').onclick = () => {
     snd('bell');
-    curtain(() => go('mart'));
+    curtain(() => {
+      go('mart');
+      setMartTab(!canBuy() && canPlus() ? 'plus' : 'buy'); // 살 물건이 없으면 강화부터 보여 준다
+    });
   };
+  $('tB').onclick = () => setMartTab('buy');
+  $('tP').onclick = () => setMartTab('plus');
   $('mB').onclick = () => curtain(() => go('shop'));
   $('sheet').onanimationend = wake;
   $('news').addEventListener(
@@ -173,6 +195,10 @@ if (import.meta.env.DEV)
     options,
     choose,
     buy,
+    enhance,
+    PLUS,
+    plus,
+    plusCost,
     heat,
     judge,
     front,

@@ -1,5 +1,6 @@
 // 봉투에 담아 건네기, 채점, 대답, 시간 흐름
 import { won } from '../core/config.js';
+import { plus } from '../core/plus.js';
 import { snd } from '../core/sound.js';
 import { DV, G, heat, lv, sky, warmFor } from '../core/state.js';
 import { EPISODES } from '../data/characters.js';
@@ -65,7 +66,8 @@ function give() {
     Math.max(0, 0.55 - left) * 32 +
     (r.extra === 1 ? 3 : r.extra > 1 ? -8 * (r.extra - 1) : 0) +
     (c.bon || 0) +
-    4 * lv('wrap');
+    4 * lv('wrap') +
+    plus('wrap');
   const kept = c.vow === 'gift' ? r.extra === 1 && !r.miss : c.vow === 'fast' ? left >= 0.65 : null;
   if (kept != null) s += kept ? 7 : -14;
   if (r.miss) why.push(`${r.miss}개 모자람`);
@@ -87,7 +89,14 @@ function give() {
   if (k === 'best') tip = base * 0.35 + left * 500;
   else if (k === 'good') tip = base * 0.12;
   if (s >= 72) tip += (c.love || 0) + (kept ? 400 : 0);
-  tip = Math.round((tip * (sky().tip || 1) * (G.news.tip || 1) * (1 + 0.3 * lv('radio'))) / 100) * 100;
+  tip =
+    Math.round(
+      (tip *
+        (sky().tip || 1) *
+        (G.news.tip || 1) *
+        (1 + 0.3 * lv('radio') + plus('radio') + (sky().chill ? plus('heat') : 0))) /
+        100,
+    ) * 100;
   let cheat = c.jin ? (c.deal === 'free' ? 0 : c.deal === 'half' || (c.jin.cheap && !c.calm) ? 0.5 : 1) : 1;
   if (pay && cheat < 1) {
     pay = Math.round((pay * cheat) / 100) * 100;
@@ -260,10 +269,13 @@ function tick(dt) {
   if (ding) {
     snd('ding');
     V.ring = 1;
+    const c = front();
+    if (c && c.st === 'wait') c.pat = Math.min(c.max, c.pat + plus('bell'));
   }
   for (const m of G.molds)
     if (m.st === 'a' || m.st === 'b') {
-      m.t += dt;
+      // 집게를 강화하면 뒤집은 면이 덜 익은 동안만 더 빨리 익는다
+      m.t += m.st === 'b' && m.t >= 0 && m.t < ht.ok ? (dt * ht.ok) / (ht.ok - plus('tong')) : dt;
       if (m.add != null && (m.add += dt) > 0.5) m.add = null;
     }
   for (const x of G.tray) x.age += dt;

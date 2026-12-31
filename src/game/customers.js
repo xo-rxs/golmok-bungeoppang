@@ -1,5 +1,6 @@
 // 하루 손님 구성과 진상 손님의 행동
 import { BAGN, F } from '../core/config.js';
+import { plus } from '../core/plus.js';
 import { snd } from '../core/sound.js';
 import { G, lv, menu, sky } from '../core/state.js';
 import { CAST, EPISODES } from '../data/characters.js';
@@ -78,6 +79,7 @@ function planDay() {
   const n =
       Math.min(5 + (G.day >> 1), 9) +
       2 * lv('lamp') +
+      plus('lamp') +
       (sky().crowd || 0) +
       (G.news.crowd || 0) +
       (sky().chill ? 2 * lv('heat') : 0),
@@ -225,7 +227,7 @@ function enter(o, i) {
   const max =
     (clamp(80 - G.day * 1.2, 54, 80) + 6 * Math.max(0, o.want.length - 2)) *
     k *
-    (1 + 0.4 * lv('soup')) *
+    (1 + 0.4 * lv('soup') + plus('soup')) *
     (sky().kids ? 0.92 : 1) *
     (G.news.wait || 1);
   return { id: G.uid++, ...o, opts: options(o), pos: i, st: 'line', t: 0, pat: max, max, asked: false };

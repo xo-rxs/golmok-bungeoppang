@@ -1,5 +1,6 @@
 // 반죽, 속, 뒤집기
 import { BAGN, BATTER, F } from '../core/config.js';
+import { plus } from '../core/plus.js';
 import { snd } from '../core/sound.js';
 import { DV, G, bakeName, heat, judge, lv, tone } from '../core/state.js';
 import { fkey, fname } from './orders.js';
@@ -23,6 +24,7 @@ function spend(n) {
   G.money -= n;
   G.stat.cost += n;
 }
+const batter = () => spend(BATTER - plus('twin'));
 const nextEmpty = i => {
   const c = LAY.cols,
     far = j => Math.abs((i % c) - (j % c)) * 1.4 + Math.abs(((i / c) | 0) - ((j / c) | 0));
@@ -41,13 +43,13 @@ function tapMold(i) {
   if (m.st === 'empty') {
     m.st = 'batter';
     m.t = 0;
-    spend(BATTER);
+    batter();
     snd('pour');
     const j = lv('twin') ? nextEmpty(i) : -1;
     if (j >= 0) {
       G.molds[j].st = 'batter';
       G.molds[j].t = 0;
-      spend(BATTER);
+      batter();
     }
     V.pour(i, j);
   } else if (m.st === 'batter') {

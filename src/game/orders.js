@@ -1,5 +1,6 @@
 // 주문 표기 해석과 한국어로 읽어 주기
 import { F, ORD } from '../core/config.js';
+import { priceOf } from '../core/plus.js';
 import { G, menu } from '../core/state.js';
 
 const fkey = a => [...a].sort((x, y) => ORD.indexOf(x) - ORD.indexOf(y)).join('+');
@@ -50,7 +51,7 @@ const clear = (type, want) => {
   }[type];
 };
 const unitPrice = k => {
-  const p = k.split('+').map(f => F[f].price + (G.news && G.news.hot === f ? 200 : 0));
+  const p = k.split('+').map(f => priceOf(f) + (G.news && G.news.hot === f ? 200 : 0));
   return p.length === 1 ? p[0] : p[0] === p[1] ? Math.round((p[0] * 1.5) / 100) * 100 : Math.max(...p) + 200;
 };
 

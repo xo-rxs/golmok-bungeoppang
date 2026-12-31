@@ -1,11 +1,25 @@
 // 메뉴, 신문, 매출표, 상점 등 전체 화면
 import * as T from 'three';
 import { $, F, GOODS, OLD, RENT, calm, won } from '../core/config.js';
+import { plusCost } from '../core/plus.js';
 import { snd } from '../core/sound.js';
 import { G, blank, load, lv, save, setG, sky } from '../core/state.js';
 import { CHAPTERS, hearts } from '../data/chapters.js';
 import { CAST, EPISODES } from '../data/characters.js';
-import { SHELF, buy, canBuy, chapterDone, go, goNext, goalsOf, goodHTML, setSC } from '../game/day.js';
+import {
+  SHELF,
+  buy,
+  canBuy,
+  canPlus,
+  chapterDone,
+  enhance,
+  go,
+  goNext,
+  goalsOf,
+  goodHTML,
+  plusHTML,
+  setSC,
+} from '../game/day.js';
 import { fname } from '../game/orders.js';
 import { makeFish } from '../three/fish.js';
 import { part } from '../three/loader.js';
@@ -234,25 +248,46 @@ function show() {
     } else $('shop').classList.remove('print'); // 영수증은 하루에 한 번만 뽑힌다
     $('goalB').innerHTML = goalBox();
     $('goalB').hidden = !CHAPTERS[G.ch];
-    const n = canBuy();
-    $('toM').innerHTML = '상점 가기' + (n ? `<i aria-label="살 수 있는 물건 ${n}가지">${n}</i>` : '');
+    const n = canBuy() + canPlus();
+    $('toM').innerHTML = '상점 가기' + (n ? `<i aria-label="사거나 강화할 수 있는 물건 ${n}가지">${n}</i>` : '');
     $('next').textContent = nextName();
     $('next').focus({ preventScroll: true });
   }
   if (p === 'mart') {
-    const n = canBuy();
+    const n = canBuy(),
+      m = canPlus(),
+      owned = GOODS.filter(g => lv(g.id)),
+      soldOut = GOODS.every(g => g.c[lv(g.id)] == null),
+      up = martTab === 'plus',
+      later = '천천히 둘러보세요. 돈이 모이면 또 들러 주시고요.';
     $('mW').textContent = won(G.money);
-    $('mS').textContent = GOODS.every(g => g.c[lv(g.id)] == null)
-      ? '이제 더 팔 물건이 없네요. 전부 사 가셨어요!'
-      : n
-        ? `어서 오세요! 지금 ${n}가지를 살 수 있어요.`
-        : '천천히 둘러보세요. 돈이 모이면 또 들러 주시고요.';
-    $('goods').innerHTML = SHELF.map(
-      ([t, ids]) => `<h3>${t}</h3><div class="shelf">${ids.split(' ').map(goodHTML).join('')}</div>`,
-    ).join('');
+    $('mS').textContent = up
+      ? !owned.length
+        ? '강화는 산 물건만 할 수 있어요. 먼저 하나 들여놓으세요.'
+        : owned.every(g => plusCost(g.id) == null)
+          ? '가진 장비는 전부 끝까지 손봤어요. 대단하세요!'
+          : m
+            ? `쓰던 장비를 손봐 드려요. 지금 ${m}가지를 강화할 수 있어요.`
+            : later
+      : soldOut
+        ? '물건은 전부 사 가셨어요! 이제 강화를 해 보세요.'
+        : n
+          ? `어서 오세요! 지금 ${n}가지를 살 수 있어요.`
+          : later;
+    for (const [id, on, t, k] of [
+      ['tB', !up, '물건 사기', n],
+      ['tP', up, '장비 강화', m],
+    ]) {
+      $(id).setAttribute('aria-pressed', on);
+      $(id).innerHTML = t + (k ? `<i aria-label="${k}가지 가능">${k}</i>` : '');
+    }
+    $('goods').innerHTML = SHELF.map(([t, ids]) => [t, ids.split(' ').filter(id => !up || lv(id))])
+      .filter(([, ids]) => ids.length)
+      .map(([t, ids]) => `<h3>${t}</h3><div class="shelf">${ids.map(up ? plusHTML : goodHTML).join('')}</div>`)
+      .join('');
     $('goods')
       .querySelectorAll('button')
-      .forEach(b => (b.onclick = () => buy(b.dataset.g)));
+      .forEach(b => (b.onclick = () => (up ? enhance : buy)(b.dataset.g)));
     $('mX').textContent = nextName();
     $('mX').focus({ preventScroll: true });
   }
@@ -267,6 +302,12 @@ function show() {
     `<svg viewBox="0 0 20 20"><path d="M2 7v6h4l5 4V3L6 7z"/>${G.mute ? '<path d="M13 7l5 6M18 7l-5 6" stroke="#fff" stroke-width="2"/>' : '<path d="M14 6q4 4 0 8" fill="none" stroke="#fff" stroke-width="2"/>'}</svg>`;
   $('snd').setAttribute('aria-label', G.mute ? '소리 켜기' : '소리 끄기');
   $('sndm').textContent = G.mute ? '소리 켜기' : '소리 끄기';
+}
+let martTab = 'buy';
+function setMartTab(t) {
+  martTab = t;
+  show();
+  $(t === 'plus' ? 'tP' : 'tB').focus({ preventScroll: true });
 }
 const nextName = () =>
   chapterDone() && G.ch < 3
@@ -302,4 +343,4 @@ export const setSure = v => {
   sure = v;
 };
 
-export { curtain, openBook, pause, photo, pop, popUp, restart, show, sure, sureNew, toMenu };
+export { curtain, openBook, pause, photo, pop, popUp, restart, setMartTab, show, sure, sureNew, toMenu };

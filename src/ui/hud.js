@@ -1,5 +1,6 @@
 // 장사 화면의 버튼과 글자
 import { $, F, won } from '../core/config.js';
+import { priceOf } from '../core/plus.js';
 import { G, bakeName, judge, menu, nMold, sky, warmFor } from '../core/state.js';
 import { CHAPTERS } from '../data/chapters.js';
 import { bagged, note, noteT, tapFish, tapMold } from '../game/baking.js';
@@ -35,7 +36,7 @@ function buildUI() {
   $('fills').innerHTML = menu()
     .map(
       f =>
-        `<button class="fill" id="f-${f.id}" aria-pressed="${G.sel === f.id}"><img src="${thumbs[f.id] || ''}" alt=""><span><b>${f.n}</b><small>${won(f.price)}</small></span></button>`,
+        `<button class="fill" id="f-${f.id}" aria-pressed="${G.sel === f.id}"><img src="${thumbs[f.id] || ''}" alt=""><span><b>${f.n}</b><small>${won(priceOf(f.id))}</small></span></button>`,
     )
     .join('');
   menu().forEach(f => ($('f-' + f.id).onclick = () => choose(f.id)));

@@ -1,5 +1,6 @@
 // 하루의 흐름, 상점, 이야기 장면
 import { $, GOODS, RENT, calm, won } from '../core/config.js';
+import { PLUS, plusCost, plusLv } from '../core/plus.js';
 import { snd } from '../core/sound.js';
 import { G, lv, nMold, save, sky } from '../core/state.js';
 import { CHAPTERS } from '../data/chapters.js';
@@ -96,7 +97,11 @@ function startDay() {
   V.reset();
   show();
   const got = GOODS.filter(g => V.fresh.has(g.id)).map(g => g.n);
+  const up = [...tuned].map(id => `${nameOf(id)} +${plusLv(id)}`);
+  tuned.clear();
   if (got.length) say('새로 들였어요: ' + got.join(', '), 3.5);
+  else if (up.length)
+    say('강화했어요: ' + up.slice(0, 2).join(', ') + (up.length > 2 ? ` 외 ${up.length - 2}가지` : ''), 3.5);
   else setNoteT(0);
   V.fresh.clear();
 }
@@ -154,6 +159,24 @@ function buy(id) {
   $('mS').textContent = `${g.n}, 잘 고르셨어요! 다음 장사부터 바로 쓸 수 있어요.`;
   ($('goods').querySelector(`[data-g=${id}]:not(:disabled)`) || $('mX')).focus({ preventScroll: true });
 }
+const nameOf = id => GOODS.find(g => g.id === id).n;
+const tuned = new Set(); // 다음 장사를 시작할 때 알려 줄, 새로 강화한 장비
+function enhance(id) {
+  const c = plusCost(id);
+  if (c == null || G.money < c) return;
+  G.money -= c;
+  G.plus[id] = plusLv(id) + 1;
+  tuned.add(id);
+  snd('coin');
+  save();
+  V.reset();
+  show();
+  const { d, at, by, n } = PLUS[id],
+    l = plusLv(id);
+  $('mS').textContent = `${nameOf(id)} +${l}! ${d} ${at(l * by)}.${l === n ? ' 더 손볼 데가 없네요.' : ''}`;
+  ($('goods').querySelector(`[data-g=${id}]:not(:disabled)`) || $('mX')).focus({ preventScroll: true });
+}
+const canPlus = () => GOODS.filter(g => plusCost(g.id) != null && plusCost(g.id) <= G.money).length;
 // phase 'shop' 은 하루 매출표 (예전 저장과 이름을 맞춘 것), 'mart' 는 장비를 파는 상점
 const canBuy = () => GOODS.filter(g => g.c[lv(g.id)] <= G.money).length;
 const go = p => {
@@ -173,6 +196,15 @@ const goodHTML = id => {
     full = c == null,
     lack = c - G.money;
   return `<button class="good${full ? ' own' : ''}" data-g="${id}" ${full || lack > 0 ? 'disabled' : ''}><img src="${(thumbs['g-' + id] || [thumbs[id]])[Math.min(l, g.c.length - 1)]}" alt=""><b>${g.n}</b><small>${full ? g.d[g.d.length - 1] : g.d[l]}</small><em>${full ? '들여놓음' : won(c)}${lack > 0 ? `<s>${won(lack)} 모자라요</s>` : ''}</em></button>`;
+};
+const plusHTML = id => {
+  const { d, at, by, n } = PLUS[id],
+    l = plusLv(id),
+    c = plusCost(id),
+    full = c == null,
+    lack = c - G.money,
+    pic = thumbs['g-' + id] || [thumbs[id]];
+  return `<button class="good${full ? ' own' : ''}" data-g="${id}" ${full || lack > 0 ? 'disabled' : ''}><img src="${pic[Math.min(lv(id), pic.length) - 1]}" alt=""><b>${nameOf(id)}${l ? ` <i class="pl">+${l}</i>` : ''}</b><small>${d}<span class="to">${full ? at(l * by) : `${at(l * by)} → <strong>${at((l + 1) * by)}</strong>`}</span><span class="pips" role="img" aria-label="${n}단계 중 ${l}단계">${'<i class="on"></i>'.repeat(l)}${'<i></i>'.repeat(n - l)}</span></small><em>${full ? '강화 끝' : won(c)}${lack > 0 ? `<s>${won(lack)} 모자라요</s>` : ''}</em></button>`;
 };
 // 대화 장면
 let SC = null;
@@ -229,8 +261,10 @@ export {
   SHELF,
   buy,
   canBuy,
+  canPlus,
   chapterDone,
   endDay,
+  enhance,
   go,
   goNext,
   goNext2,
@@ -238,6 +272,7 @@ export {
   goodHTML,
   lineOf,
   morning,
+  plusHTML,
   scene,
   sceneNext,
   startDay,
