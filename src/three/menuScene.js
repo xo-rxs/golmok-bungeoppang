@@ -1,10 +1,11 @@
 // 메인 화면의 밤 골목과 경쟁 가게
 import * as T from 'three';
 import { makeFish } from './fish.js';
-import { CD, CW, makeCell } from './grill.js';
+import { fuse } from './fuse.js';
+import { CD, CW, makeCell, makeFlames } from './grill.js';
 import { part } from './loader.js';
 import { KFONT, paintTex } from './street.js';
-import { PI } from './utils.js';
+import { PI, group } from './utils.js';
 
 const MENU = { x: 0, z: -3.9 };
 function titleText(text, w, h, face, side) {
@@ -78,13 +79,16 @@ function makeMenu() {
     f.position.set(x, -0.02, z);
     grill.add(f);
   }
-  g.flames = [];
+  const fire = [];
   for (let i = 0; i < 8; i++) {
-    const f = part('flame');
+    const f = new T.Object3D();
     f.position.set(-1.24 + i * 0.355, -0.33, CD + 0.075);
-    grill.add(f);
-    g.flames.push(f);
+    fire.push(f);
   }
+  g.flames = makeFlames(fire);
+  // 좌표는 그릴 안에서 잡았으니 그릴과 같은 자리에 둔다
+  const hearth = put(new T.Group(), -1.02, 1.43, 0.12, 0.5);
+  hearth.add(g.flames);
   put(part('kettle'), 0.12, 1.13, 0.1, 0.62, 0.3);
   put(part('soup'), 1.12, 1.13, -0.02, 0.62);
   for (let i = 0; i < 5; i++) {
@@ -111,7 +115,7 @@ function makeMenu() {
     }
     put(p, x, 1.5 * s, z, s, ry);
     p.y0 = 1.5 * s;
-    return p;
+    return fuse(p);
   };
   g.boss = who(
     'p_vendor',
@@ -150,7 +154,7 @@ function makeMenu() {
     0,
     0.95,
   );
-  g.cat = put(part('cat', { fur: '#e59a4a' }), 0, 0.93, 0);
+  g.cat = put(fuse(group(part('cat', { fur: '#e59a4a' }))), 0, 0.93, 0);
   g.arrange = wide => {
     const at = (o, x, z, ry) => {
       o.position.x = x;
@@ -166,6 +170,7 @@ function makeMenu() {
   g.hero = makeFish(1.95, 2);
   put(g.hero, 0, 5.62, 0.3, 1.15);
   g.hero.rotation.x = PI / 2;
+  fuse(g, [hearth, g.boss, g.kid, g.student, g.granny, g.cat, g.hero]);
   g.position.set(MENU.x, -1.6, MENU.z);
   return g;
 }
@@ -196,7 +201,7 @@ function makeRival() {
   g.position.set(-4.7, -1.6, -7.3);
   g.rotation.y = 0.3;
   g.scale.setScalar(0.68);
-  return g;
+  return fuse(g);
 }
 
 export { MENU, makeMenu, makeRival };

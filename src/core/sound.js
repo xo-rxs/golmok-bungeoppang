@@ -2,6 +2,8 @@
 import { G } from './state.js';
 
 let AC, noise;
+// 전화가 오거나 다른 앱을 다녀오면 소리가 멈춰 있다. 화면을 누르면 다시 켠다
+document.addEventListener('pointerdown', () => AC && AC.state !== 'running' && AC.resume().catch(() => {}));
 function snd(kind, who) {
   if (G.mute) return;
   try {

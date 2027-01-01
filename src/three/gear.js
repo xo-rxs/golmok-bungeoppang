@@ -1,6 +1,7 @@
 // 상점에서 산 장비와 놓는 자리
 import * as T from 'three';
 import { makeFish } from './fish.js';
+import { fuse } from './fuse.js';
 import { LAY, frontZ } from './grill.js';
 import { part } from './loader.js';
 import { KFONT, paintTex } from './street.js';
@@ -9,14 +10,16 @@ import { PI, group } from './utils.js';
 let signTex;
 function makeGear(name) {
   if (name === 't_tong') {
-    const t = part(name),
-      g = group(part('t_rest'), t);
+    const t = fuse(group(part(name))),
+      g = fuse(group(part('t_rest'), t), [t]),
+      rest = g.free;
+    g.free = () => (rest(), t.free());
     t.position.y = 0.085;
     g.tong = t;
     return g;
   }
   const o = part(name);
-  if (name !== 'sign') return group(o);
+  if (name !== 'sign') return fuse(group(o));
   signTex =
     signTex ||
     paintTex(256, 280, (c, W, H) => {
@@ -37,7 +40,7 @@ function makeGear(name) {
   f.scale.setScalar(0.95);
   const face = new T.Mesh(new T.PlaneGeometry(1.14, 1.24), new T.MeshBasicMaterial({ map: signTex }));
   face.position.set(0, 0.86, 0.138);
-  return group(o, f, face);
+  return fuse(group(o, f, face));
 }
 // 들여놓은 장비를 화면 모양에 맞춰 놓을 자리 [모델, 상품, x, y, z, 크기, 회전]
 function gearPlan(up, shape, menu) {

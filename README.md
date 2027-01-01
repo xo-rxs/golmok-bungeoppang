@@ -27,7 +27,8 @@ npm run dev
 | `npm run build` | 배포용 파일을 `dist/`에 만들기 |
 | `npm run preview` | 만든 `dist/`를 로컬에서 확인 |
 | `npm run format` | 코드 모양 정리 |
-| `npm run models` | Blender로 3D 모델 다시 만들기 |
+| `npm run models` | Blender로 3D 모델 다시 만들고 웹용으로 줄이기 |
+| `npm run optimize` | 원본 모델을 웹용으로 줄이기만 하기 (Blender 없이 가능) |
 
 ## 게임 방법
 
@@ -62,8 +63,10 @@ src/
   view/             3D 장면과 카메라
   ui/               버튼, 말풍선, 전체 화면
   styles/           화면별 CSS
-public/models/      게임이 불러오는 .glb 모델
+public/models/      게임이 불러오는 .glb 모델 (줄이고 압축한 것)
 blender/            모델을 만드는 Blender 파이썬 스크립트
+blender/glb/        Blender가 내보낸 원본 모델
+scripts/            원본 모델을 웹용으로 줄이는 스크립트
 ```
 
 대사나 뉴스를 더하려면 `src/data/`를, 가격과 상점 물건을 바꾸려면 `src/core/config.js`를, 강화 효과와 강화 비용을 바꾸려면 `src/core/plus.js`를 고치면 됩니다. 주문 표기법은 `src/data/orders.js` 맨 위에 적혀 있습니다.
@@ -76,6 +79,8 @@ blender/            모델을 만드는 Blender 파이썬 스크립트
 npm run models
 npm run models -- fish gear
 ```
+
+Blender는 원본을 `blender/glb/`에 내보내고, `scripts/optimize-models.mjs`가 면을 줄이고 압축해 `public/models/`에 넣습니다. 얼마나 줄일지는 그 스크립트 위쪽의 `SLACK`에서 정합니다.
 
 Blender가 macOS 기본 위치에 없으면 `BLENDER` 환경 변수로 실행 파일 경로를 알려 줍니다.
 

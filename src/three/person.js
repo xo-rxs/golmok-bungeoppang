@@ -1,5 +1,6 @@
 // 손님과 등장인물
 import * as T from 'three';
+import { fuse } from './fuse.js';
 import { part } from './loader.js';
 import { pick } from './utils.js';
 
@@ -9,6 +10,7 @@ function makePerson(type, who) {
   const g = new T.Group();
   if (type === 'cat') {
     g.add(part('cat', (who && who.look) || { fur: pick(['#e59a4a', '#77736f', '#f0e2cc']) }));
+    fuse(g);
     g.mood = () => {};
     g.h = 1.35;
     return g;
@@ -61,6 +63,7 @@ function makePerson(type, who) {
   }
   const smile = add('face_smile'),
     sad = add(who && who.mad ? 'face_angry' : 'face_sad');
+  fuse(g, [smile, sad]);
   g.mood = v => {
     smile.visible = v > 0.3;
     sad.visible = !smile.visible;

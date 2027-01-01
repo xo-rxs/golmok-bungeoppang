@@ -43,6 +43,7 @@ function makeFish(a = 0, b = 0) {
     dn = mesh(src.geometry, src.material.clone()),
     rim = mesh(A.rim.geometry, A.rim.material.clone());
   dn.rotation.x = PI;
+  dn.castShadow = rim.castShadow = false; // 윗면 그림자만으로 충분하다
   const g = group(up, dn, rim);
   g.paint = (bottom, topp) => {
     ramp(bottom, dn.material.color);

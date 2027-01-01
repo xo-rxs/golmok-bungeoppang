@@ -7,6 +7,7 @@ import { CAST } from '../data/characters.js';
 import { wake } from '../game/day.js';
 import { makeSnow, puffTex } from '../three/effects.js';
 import { batterGeo, makeFish } from '../three/fish.js';
+import { fuse } from '../three/fuse.js';
 import { gearPlan, makeGear } from '../three/gear.js';
 import { CD, CW, LAY, backZ, cellPos, makeCell, makeGrill, rackPos } from '../three/grill.js';
 import { MATS, glow, part } from '../three/loader.js';
@@ -28,7 +29,8 @@ function init3D() {
   R.toneMapping = T.ACESFilmicToneMapping;
   R.toneMappingExposure = 0.88;
   R.shadowMap.enabled = true;
-  R.shadowMap.type = T.PCFSoftShadowMap;
+  R.shadowMap.type = touch ? T.PCFShadowMap : T.PCFSoftShadowMap;
+  R.shadowMap.autoUpdate = false; // draw 가 필요할 때만 다시 그린다
   // 금속에 비칠 주변 빛
   const es = new T.Scene();
   es.add(new T.Mesh(new T.SphereGeometry(20, 24, 12), new T.MeshBasicMaterial({ side: T.BackSide, map: skyTex })));
@@ -43,7 +45,8 @@ function init3D() {
     m.lookAt(0, 0, 0);
     es.add(m);
   }
-  const env = new T.PMREMGenerator(R).fromScene(es, 0.03).texture;
+  const shine = () => new T.PMREMGenerator(R).fromScene(es, 0.03).texture;
+  let env = shine();
   // 버튼과 상점 그림도 같은 3D 모델로 찍는다
   const shot = (o, w, h, zoom = 1, up = 0.62) => {
     const s = new T.Scene(),
@@ -185,7 +188,7 @@ function init3D() {
   sun.position.set(-5, 9, 6);
   sun.target.position.set(0, 0, -0.5);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.mapSize.setScalar(touch ? 1024 : 2048);
   Object.assign(sun.shadow.camera, { left: -8, right: 8, top: 7, bottom: -7, near: 1, far: 26 });
   sun.shadow.bias = -0.0006;
   sun.shadow.normalBias = 0.02;
@@ -194,7 +197,7 @@ function init3D() {
   V.lamp.position.set(0, 2.7, 0.1);
   world.add(V.lamp);
   V.street = makeStreet();
-  V.awning = part('awning');
+  V.awning = fuse(group(part('awning')));
   V.snow = makeSnow();
   V.rival = makeRival();
   V.street.add(V.rival);
@@ -202,7 +205,7 @@ function init3D() {
   V.cup = part('trophy');
   V.jar = makeTip();
   V.jar.in = 0;
-  world.add(V.jar, V.street, part('counter'), V.awning, V.snow, part('rack'), V.bag, V.cup);
+  world.add(V.jar, V.street, fuse(group(part('counter'), part('rack'))), V.awning, V.snow, V.bag, V.cup);
   V.kettle = group(part('kettle'), part('t_kettle'));
   V.kettle.scale.setScalar(0.95);
   V.home = new T.Vector3(-2.82, 0, -0.55);
@@ -278,6 +281,11 @@ function init3D() {
   V.bagT = 1;
   V.reset();
   new ResizeObserver(fit).observe($('view'));
+  // 휴대폰은 다른 앱을 다녀오면 그래픽 메모리를 비우기도 한다. 반사광만 다시 만들면 나머지는 저절로 되살아난다
+  $('cv').addEventListener('webglcontextrestored', () => {
+    world.environment = env = shine();
+    fit();
+  });
 }
 V.reset = () => {
   if (!world) return;
@@ -290,7 +298,12 @@ V.reset = () => {
       LAY,
       tall ? { cols: 2, rows: n / 2, s: { 4: 1.75, 6: 1.5, 8: 1.3 }[n] } : { cols: n / 2, rows: 2, s: 1 },
     );
-    if (V.grill) world.remove(V.grill);
+    for (const o of [V.grill, V.tins])
+      if (o) {
+        world.remove(o);
+        o.free();
+      }
+    V.tins = new T.Group();
     V.cells.forEach(c => {
       world.remove(c.root);
       c.fish.free();
@@ -300,19 +313,27 @@ V.reset = () => {
     V.grill.position.set(0, 0.63 * LAY.s, backZ() + (LAY.rows * CD * LAY.s) / 2);
     world.add(V.grill);
     V.cells = Array.from({ length: n }, (_, i) => {
-      const root = makeCell(lv('iron')),
+      const root = new T.Group(),
+        tin = makeCell(lv('iron')),
         batter = mesh(batterGeo, mat('#fff0cf', { roughness: 0.35 }), 0, -0.03, 0, false),
         lump = mesh(new T.SphereGeometry(0.2, 20, 14), mat('#6e2230', { roughness: 0.4 })),
         fish = makeFish();
       batter.receiveShadow = true;
       root.position.copy(cellPos(i));
       root.scale.setScalar(LAY.s);
+      tin.position.copy(root.position);
+      tin.scale.copy(root.scale);
+      V.tins.add(tin);
       root.add(batter, lump, fish);
       world.add(root);
       return { root, batter, lump, fish, fill: 0, rot: 0, puff: 0 };
     });
+    world.add(fuse(V.tins));
   }
-  V.gear.forEach(o => world.remove(o));
+  V.gear.forEach(o => {
+    world.remove(o);
+    o.free();
+  });
   V.plan = gearPlan(
     G.up,
     V.shape,
@@ -332,7 +353,10 @@ V.reset = () => {
     f.free();
   });
   V.tray.clear();
-  V.people.forEach(p => world.remove(p));
+  V.people.forEach(p => {
+    world.remove(p);
+    p.free();
+  });
   V.people.clear();
   V.fly.forEach(o => {
     world.remove(o.o);
@@ -436,6 +460,40 @@ function puff(x, y, z, dark, s = 0.5) {
   p.material.color.set(dark ? 0x2a2624 : 0xffffff);
 }
 
+// 휴대폰과 태블릿은 그림자를 가볍게 그리고, 그래도 느리면 해상도를 조금씩 낮춘다
+const touch = matchMedia('(pointer: coarse)').matches;
+let quality = 1,
+  frame = 0,
+  prior = 1, // 낮추기 전 해상도
+  slow = 0, // 낮추기 전 한 장에 걸린 시간
+  stuck = false,
+  bad = 0, // 느린 구간이 이어진 횟수
+  seen = 0,
+  spent = 0;
+function pace(sec) {
+  if (sec > 0.25) return; // 탭을 옮겼다 온 것처럼 튀는 값은 뺀다
+  spent += sec;
+  if (++seen < 50) return;
+  const avg = spent / seen;
+  seen = spent = 0;
+  if (slow) {
+    // 낮췄는데도 그대로면 해상도 탓이 아니다(저전력 모드는 원래 30번만 그린다). 되돌리고 더 건드리지 않는다
+    const same = avg > slow * 0.92;
+    slow = 0;
+    if (same) {
+      quality = prior;
+      stuck = true;
+      return fit();
+    }
+  }
+  bad = avg < 0.024 ? 0 : bad + 1;
+  if (stuck || bad < 2 || quality <= 0.5) return; // 잠깐 버벅인 것은 넘긴다
+  bad = 1;
+  prior = quality;
+  slow = avg;
+  quality = Math.max(0.5, quality * 0.82);
+  fit();
+}
 let W = 1,
   H = 1,
   camBase = new T.Vector3(),
@@ -481,7 +539,7 @@ function fit() {
   W = Math.max(1, r.width);
   H = Math.max(1, r.height);
   const a = W / H;
-  R.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  R.setPixelRatio(Math.max(0.9, Math.min(devicePixelRatio || 1, 2) * quality));
   R.setSize(W, H, false);
   cam.aspect = a;
   cam.updateProjectionMatrix();
@@ -587,9 +645,10 @@ function draw(dt) {
   if (!calm) V.snow.fall(dt, sky().snow);
   glow('rheat', 0.85 + 0.15 * Math.sin(tm * 3));
   glow('glow', 0.85 + 0.12 * Math.sin(tm * 9));
-  V.grill.flames.forEach((f, i) =>
-    f.scale.set(0.8, f.k * (calm ? 1 : 1 + 0.22 * Math.sin(tm * 13 + i * 2.1) + 0.12 * Math.sin(tm * 23 + i)), 0.8),
-  );
+  if (!menuUp)
+    V.grill.flames.flicker(
+      (f, i) => f.k * (calm ? 1 : 1 + 0.22 * Math.sin(tm * 13 + i * 2.1) + 0.12 * Math.sin(tm * 23 + i)),
+    );
   for (const o of V.gear) {
     if (o.pop < 1 && G.phase === 'play') {
       o.pop = Math.min(1, o.pop + dt * 1.8);
@@ -641,7 +700,7 @@ function draw(dt) {
     glow('lanr', 0.8 + 0.08 * Math.sin(tm * 3));
     glow('lanb', 0.8);
     glow('lit', 1.15);
-    M.flames.forEach((f, i) => (f.scale.y = 0.8 * (calm ? 1 : 1 + 0.25 * Math.sin(tm * 13 + i * 2))));
+    M.flames.flicker((f, i) => 0.8 * (calm ? 1 : 1 + 0.25 * Math.sin(tm * 13 + i * 2)));
     if (!calm) {
       M.hero.rotation.z = Math.sin(tm * 0.9) * 0.07;
       M.hero.rotation.y = 0;
@@ -842,6 +901,7 @@ function draw(dt) {
   V.people.forEach((p, id) => {
     if (!seen.has(id)) {
       world.remove(p);
+      p.free();
       V.people.delete(id);
     }
   });
@@ -853,6 +913,7 @@ function draw(dt) {
     p.position.y += dt * 0.6;
     p.scale.setScalar((p.s || 0.4) * (0.6 + q));
   }
+  R.shadowMap.needsUpdate = frame++ % (touch ? (quality < 0.8 ? 3 : 2) : 1) === 0;
   R.render(world, cam);
   ui(dt, h);
 }
@@ -865,4 +926,4 @@ export const setPy = v => {
   py = v;
 };
 
-export { H, R, V, W, draw, fit, floats, init3D, lineZ, prj, put, scene3, thumbs, world };
+export { H, R, V, W, draw, pace, touch, fit, floats, init3D, lineZ, prj, put, scene3, thumbs, world };

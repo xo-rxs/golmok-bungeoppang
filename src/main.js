@@ -42,7 +42,7 @@ import {
   sureNew,
   toMenu,
 } from './ui/screens.js';
-import { R, V, draw, init3D, setPx, setPy } from './view/world.js';
+import { R, V, draw, init3D, pace, setPx, setPy, touch } from './view/world.js';
 
 async function start() {
   const saved = load();
@@ -160,11 +160,16 @@ async function start() {
   show();
   let last = performance.now();
   const loop = now => {
-    const dt = Math.min(0.05, (now - last) / 1000);
+    requestAnimationFrame(loop);
+    const gap = now - last,
+      back = popUp() || /^(shop|mart|pause|chap|fin)$/.test(G.phase); // 3D 위를 창이 덮고 있다
+    // 창 뒤에서는 1초에 열두 번만, 휴대폰의 120Hz 화면에서는 60번만 그려 배터리를 아낀다
+    if (gap < (back ? 80 : touch ? 10 : 0)) return;
     last = now;
+    const dt = Math.min(back ? 0.1 : 0.05, gap / 1000);
     tick(dt);
     draw(dt);
-    requestAnimationFrame(loop);
+    if (!back && !document.hidden) pace(gap / 1000);
   };
   requestAnimationFrame(loop);
 }
@@ -174,6 +179,9 @@ if (import.meta.env.DEV)
     photo,
     get V() {
       return V;
+    },
+    get R() {
+      return R;
     },
     get info() {
       return { ...R.info.render };

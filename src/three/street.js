@@ -1,5 +1,6 @@
 // 겨울 골목 풍경과 하늘
 import * as T from 'three';
+import { fuse } from './fuse.js';
 import { part } from './loader.js';
 import { PI, mat, mesh } from './utils.js';
 
@@ -90,7 +91,7 @@ function makeStreet() {
   at('lamp', -3.8, -1.6, -9.1);
   at('lamp', 4.35, -1.6, -9.1);
   at('snowman', 4.7, -1.6, -5.7, 1, -0.4);
-  return g;
+  return fuse(g, [sky]);
 }
 
 // 밤하늘: 별이 박힌 남색
